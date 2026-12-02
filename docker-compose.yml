@@ -1,0 +1,49 @@
+services:
+  backend:
+    build: ./Backend
+    container_name: worksphere-backend
+    ports:
+      - "5000:5000"
+    env_file:
+      - ./Backend/.env
+    environment:
+      DB_HOST: host.docker.internal
+      REDIS_HOST: redis
+    depends_on:
+      - redis
+
+  worker:
+    build: ./Backend
+    container_name: worksphere-worker
+    command: node workers/notificationWorker.js
+    env_file:
+      - ./Backend/.env
+    environment:
+      DB_HOST: host.docker.internal
+      REDIS_HOST: redis
+    depends_on:
+      - redis
+
+  frontend:
+    build: ./frontend
+    container_name: worksphere-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+  analytics:
+    build: ./analytics
+    container_name: worksphere-analytics
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./Backend/.env
+    environment:
+      DB_HOST: host.docker.internal
+
+  redis:
+    image: redis:7-alpine
+    container_name: worksphere-redis-compose
+    ports:
+      - "6380:6379"
