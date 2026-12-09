@@ -55,7 +55,12 @@ app.use("/api/projects", authenticateToken, projectsRoutes);
 // Protected task routes
 app.use("/api/tasks", authenticateToken, tasksRoutes);
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`WorkSphere API running at http://localhost:${PORT}`);
-});
+// Export app for automated testing
+module.exports = app;
+
+// Start server only when this file is run directly
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`WorkSphere API running at http://localhost:${PORT}`);
+  });
+}
